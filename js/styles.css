@@ -1,0 +1,145 @@
+/* ==========================================================================
+   js/styles.css.js
+   Penerapan & sinkronisasi gaya visual (neon black & white, layout tengah,
+   mood benar/salah, dan watermark "made by ジョアン") secara dinamis via JS.
+   ========================================================================== */
+
+(function (global) {
+  const STYLE_ID = "kotoba-neon-bw-dynamic-style";
+  const WATERMARK_ID = "kotoba-made-by-joan";
+
+  const CSS_RULES = `
+    :root {
+      --kotoba-bg: #050507;
+      --kotoba-surface: rgba(14, 14, 18, 0.84);
+      --kotoba-border: rgba(255, 255, 255, 0.24);
+      --kotoba-border-bright: rgba(255, 255, 255, 0.88);
+      --kotoba-text: #ffffff;
+      --kotoba-muted: rgba(255, 255, 255, 0.72);
+      --kotoba-neon-shadow: 0 0 14px rgba(255, 255, 255, 0.32), 0 0 32px rgba(255, 255, 255, 0.14);
+      --kotoba-neon-strong: 0 0 18px rgba(255, 255, 255, 0.75), 0 0 42px rgba(255, 255, 255, 0.32);
+    }
+
+    .kotoba-centered-stage {
+      width: 100%;
+      max-width: 680px;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      text-align: center;
+    }
+
+    body.kotoba-mood-happy .kotoba-card,
+    body.kotoba-mood-happy .neon-card,
+    body.kotoba-mood-happy .quiz-card {
+      border-color: var(--kotoba-border-bright) !important;
+      box-shadow: var(--kotoba-neon-strong) !important;
+      animation: kotobaCelebrateBounce 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.kotoba-mood-sad .kotoba-card,
+    body.kotoba-mood-sad .neon-card,
+    body.kotoba-mood-sad .quiz-card {
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88) !important;
+      animation: kotobaSadShake 0.42s ease;
+    }
+
+    body.kotoba-mood-sad::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at center, transparent 36%, rgba(0, 0, 0, 0.74) 100%);
+    }
+
+    @keyframes kotobaCelebrateBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes kotobaSadShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    #${WATERMARK_ID} {
+      position: fixed;
+      right: 18px;
+      bottom: 14px;
+      z-index: 9999;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.72);
+      background: rgba(5, 5, 7, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+    }
+  `;
+
+  function injectStyleSheet() {
+    if (document.getElementById(STYLE_ID)) return;
+    const styleEl = document.createElement("style");
+    styleEl.id = STYLE_ID;
+    styleEl.textContent = CSS_RULES;
+    document.head.appendChild(styleEl);
+  }
+
+  function ensureCenterAlignment() {
+    const targets = document.querySelectorAll(
+      "main, .container, .app-shell, .screen.active .neon-card, .screen.active .quiz-card"
+    );
+    targets.forEach((el) => {
+      el.classList.add("kotoba-centered-stage");
+    });
+  }
+
+  function ensureWatermark() {
+    if (document.getElementById(WATERMARK_ID)) return;
+    const wm = document.createElement("div");
+    wm.id = WATERMARK_ID;
+    wm.textContent = "made by ジョアン";
+    document.body.appendChild(wm);
+  }
+
+  function applyMood(mood) {
+    document.body.classList.remove("kotoba-mood-happy", "kotoba-mood-sad");
+    if (mood === "happy" || mood === "correct") {
+      document.body.classList.add("kotoba-mood-happy");
+    } else if (mood === "sad" || mood === "wrong") {
+      document.body.classList.add("kotoba-mood-sad");
+    }
+  }
+
+  const KotobaStyles = {
+    init() {
+      injectStyleSheet();
+      ensureCenterAlignment();
+      ensureWatermark();
+    },
+    setMood(mood) {
+      injectStyleSheet();
+      applyMood(mood);
+    },
+    refreshLayout() {
+      ensureCenterAlignment();
+      ensureWatermark();
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => KotobaStyles.init());
+  } else {
+    KotobaStyles.init();
+  }
+
+  global.KotobaStyles = KotobaStyles;
+})(window);
