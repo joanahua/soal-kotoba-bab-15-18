@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOTOBA QUIZ — Bab 15 - 18</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Typography & Base Setup */
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #050505;
+      color: #ffffff;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Background Canvas 60fps */
+    #neonCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Glassmorphism Neon Card */
+    .neon-card {
+      background: rgba(12, 12, 14, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08), inset 0 0 18px rgba(255, 255, 255, 0.03);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle Neon Text Glow */
+    .neon-text {
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.55), 0 0 24px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Interactive Neon Buttons */
+    .btn-neon {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+      transition: all 0.22s ease;
+    }
+    .btn-neon:hover:not(:disabled) {
+      background: #ffffff;
+      color: #050505;
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.7);
+      transform: translateY(-2px);
+    }
+    .btn-neon:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-neon-primary {
+      background: #ffffff;
+      color: #050505;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+      transition: all 0.22s ease;
+    }
+    .btn-neon-primary:hover:not(:disabled) {
+      background: #e5e5e5;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.85);
+      transform: translateY(-2px);
+    }
+    .btn-neon-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Neon Input */
+    .neon-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #ffffff;
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    /* Screen Transition Animation */
+    .screen {
+      animation: fadeSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Sound Wave Animation for Listening Mode */
+    .wave-bar {
+      width: 5px;
+      height: 12px;
+      background: #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      transition: height 0.2s ease;
+    }
+    .playing .wave-bar {
+      animation: wavePulse 0.9s infinite ease-in-out;
+    }
+    .playing .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .playing .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .playing .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .playing .wave-bar:nth-child(5) { animation-delay: 0.48s; }
+
+    @keyframes wavePulse {
+      0%, 100% { height: 10px; opacity: 0.45; }
+      50% { height: 34px; opacity: 1; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+    }
+
+    /* Watermark Bottom Right */
+    .watermark {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      z-index: 50;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.65);
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+      pointer-events: none;
+    }
+
+    /* Correct Answer Elegant Glow Pulse */
+    .card-correct {
+      border-color: rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 0 0 42px rgba(255, 255, 255, 0.35), inset 0 0 24px rgba(255, 255, 255, 0.12) !important;
+      animation: correctPulse 0.65s ease-out;
+    }
+    @keyframes correctPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    /* Wrong Answer Elegant Somber Shake */
+    .card-wrong {
+      border-color: rgba(140, 140, 150, 0.45) !important;
+      box-shadow: 0 0 26px rgba(0, 0, 0, 0.8), inset 0 0 24px rgba(0, 0, 0, 0.45) !important;
+      animation: wrongShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* Soft Somber Vignette Overlay */
+    #moodOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.08) 35%, rgba(0, 0, 0, 0.72) 100%);
+    }
+    #moodOverlay.active {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+
+  <!-- Animasi Background Neon Black & White 60fps -->
+  <canvas id="neonCanvas"></canvas>
+  <div id="moodOverlay"></div>
+
+  <!-- Container Utama (Selalu Center, Max-Width 700px) -->
+  <main id="app" class="relative z-10 w-full max-w-[700px] mx-auto my-auto">
+    <!-- Konten dirender secara dinamis oleh JavaScript -->
+  </main>
+
+  <!-- Watermark Fixed di Pojok Kanan Bawah -->
+  <div class="watermark">made by ジョアン</div>
+
+  <script>
+    // =========================================================================
+    // 2. DATA KOSAKATA LENGKAP (BAB 15 - 18, SEMUA 19 HALAMAN)
+    // =========================================================================
+    const KOTOBA_DATA = {
+      15: {
+        title: "Bab 15",
+        jpTitle: "電池がほしいんですが・・・",
+        topic: "Di Toko & Belanja",
+        vocab: [
+          { jp: "コンビニ", hira: "こんびに", romaji: "konbini", id: "minimarket", sentence: "______ で おにぎりを かいます。", trans: "Saya membeli onigiri di minimarket." },
+          { jp: "スーパー", hira: "すーぱー", romaji: "suupaa", id: "supermarket", sentence: "______ は やすいです。", trans: "Supermarket itu murah." },
+          { jp: "100円ショップ", hira: "ひゃくえんしょっぷ", romaji: "hyakuenshoppu", id: "toko serba 100-yen", sentence: "______ で ペンを かいました。", trans: "Saya membeli pulpen di toko serba 100-yen." },
+          { jp: "ドラッグストア", hira: "どらっぐすとあ", romaji: "doraggusutoa", id: "toko obat", sentence: "______ で くすりを かいます。", trans: "Saya membeli obat di toko obat." },
+          { jp: "ショッピングセンター", hira: "しょっぴんぐせんたー", romaji: "shoppingusentaa", id: "pusat perbelanjaan", sentence: "えきまえに ______ が あります。", trans: "Di depan stasiun ada pusat perbelanjaan." },
+          { jp: "ショッピングモール", hira: "しょっぴんぐもーる", romaji: "shoppingumooru", id: "mal", sentence: "しゅうまつに ______ へ いきます。", trans: "Akhir pekan pergi ke mal." },
+          { jp: "ホームセンター", hira: "ほーむせんたー", romaji: "hoomusentaa", id: "home center / toko perlengkapan rumah tangga", sentence: "______ で かぐを みます。", trans: "Melihat perabot di home center." },
+          { jp: "デパート", hira: "でぱーと", romaji: "depaato", id: "department store", sentence: "______ で ぼうしを かいました。", trans: "Saya membeli topi di department store." },
+          { jp: "電池", hira: "でんち", romaji: "denchi", id: "baterai", sentence: "______ が ほしいんですが。", trans: "Saya ingin membeli baterai." },
+          { jp: "洗濯ばさみ", hira: "せんたくばさみ", romaji: "sentakubasami", id: "jepitan baju", sentence: "______ は どこで かえますか？", trans: "Di mana saya bisa membeli jepitan baju?" },
+          { jp: "浴衣", hira: "ゆかた", romaji: "yukata", id: "yukata", sentence: "なつに ______ を きます。", trans: "Memakai yukata di musim panas." },
+          { jp: "懐中電灯", hira: "かいちゅうでんとう", romaji: "kaichuudentou", id: "senter", sentence: "よるは ______ が ひつようです。", trans: "Malam hari perlu senter." },
+          { jp: "弁当箱", hira: "べんとうばこ", romaji: "bentoubako", id: "kotak bekal", sentence: "あたらしい ______ を かいました。", trans: "Saya membeli kotak bekal baru." },
+          { jp: "ココナッツミルク", hira: "ここなっつみるく", romaji: "kokonattsumiruku", id: "santan", sentence: "カレーに ______ を いれます。", trans: "Memasukkan santan ke dalam kari." },
+          { jp: "ほしい", hira: "ほしい", romaji: "hoshii", id: "ingin", sentence: "あたらしい カメラが ______ です。", trans: "Saya ingin kamera baru." },
+          { jp: "駅前", hira: "えきまえ", romaji: "ekimae", id: "di depan stasiun", sentence: "______ に スーパーが あります。", trans: "Di depan stasiun ada supermarket." },
+          { jp: "店", hira: "みせ", romaji: "mise", id: "toko", sentence: "あの ______ は とても おおきいです。", trans: "Toko itu sangat besar." },
+          { jp: "～とか", hira: "とか", romaji: "toka", id: "misalnya", sentence: "りんご ______ バナナ ______ を かいました。", trans: "Saya membeli apel, pisang, misalnya." },
+          { jp: "しょうゆ", hira: "しょうゆ", romaji: "shouyu", id: "shoyu / kecap asin", sentence: "すしに ______ を つけます。", trans: "Mencelupkan sushi ke kecap asin." },
+          { jp: "スカート", hira: "すかーと", romaji: "sukaato", id: "rok", sentence: "その ______ かわいいですね。", trans: "Rok itu lucu ya." },
+          { jp: "蛍光灯", hira: "けいこうとう", romaji: "keikoutou", id: "lampu neon", sentence: "へやの ______ を かえます。", trans: "Mengganti lampu neon kamar." },
+          { jp: "ダンベル", hira: "だんべる", romaji: "danberu", id: "dumbel", sentence: "ジムで ______ を つかいます。", trans: "Menggunakan dumbel di gym." },
+          { jp: "～階", hira: "かい", romaji: "kai", id: "lantai ~", sentence: "エレベーターで 3 ______ へ いきます。", trans: "Pergi ke lantai 3 dengan lift." },
+          { jp: "暮らし", hira: "くらし", romaji: "kurashi", id: "perlengkapan rumah", sentence: "______ の フロアは 4かいです。", trans: "Lantai perlengkapan rumah ada di lantai 4." },
+          { jp: "フロア", hira: "ふろあ", romaji: "furoa", id: "lantai", sentence: "______ ガイドを みます。", trans: "Melihat panduan lantai." },
+          { jp: "服", hira: "ふく", romaji: "fuku", id: "pakaian", sentence: "あたらしい ______ を かいたいです。", trans: "Ingin membeli pakaian baru." },
+          { jp: "メンズ", hira: "めんず", romaji: "menzu", id: "pria", sentence: "______ の ふくは 3かいです。", trans: "Pakaian pria ada di lantai 3." },
+          { jp: "紳士", hira: "しんし", romaji: "shinshi", id: "pria", sentence: "______ うりばは こちらです。", trans: "Bagian pria ada di sebelah sini." },
+          { jp: "レディース", hira: "れでぃーす", romaji: "rediisu", id: "wanita", sentence: "______ の ふくを みます。", trans: "Melihat pakaian wanita." },
+          { jp: "婦人", hira: "ふじん", romaji: "fujin", id: "wanita", sentence: "______ うりばは 2かいです。", trans: "Bagian wanita ada di lantai 2." },
+          { jp: "食品", hira: "しょくひん", romaji: "shokuhin", id: "makanan", sentence: "______ は 1かいに あります。", trans: "Makanan ada di lantai 1." },
+          { jp: "屋上駐車場", hira: "おくじょうちゅうしゃじょう", romaji: "okujouchuushajou", id: "tempat parkir atap", sentence: "くるまを ______ に とめました。", trans: "Memarkir mobil di tempat parkir atap." },
+          { jp: "生活用品", hira: "せいかつようひん", romaji: "seikatsuyouhin", id: "kebutuhan sehari-hari", sentence: "______ を かいものに いきます。", trans: "Pergi berbelanja kebutuhan sehari-hari." },
+          { jp: "家電", hira: "かでん", romaji: "kaden", id: "peralatan elektronik", sentence: "______ は 5かいです。", trans: "Peralatan elektronik di lantai 5." },
+          { jp: "家具", hira: "かぐ", romaji: "kagu", id: "perabot", sentence: "へやの ______ を かいます。", trans: "Membeli perabot kamar." },
+          { jp: "インテリア", hira: "いんてりあ", romaji: "interia", id: "perabot interior", sentence: "おしゃれな ______ が すきです。", trans: "Suka perabot interior yang modis." },
+          { jp: "おもちゃ", hira: "おもちゃ", romaji: "omocha", id: "mainan", sentence: "こどもに ______ を あげます。", trans: "Memberi mainan kepada anak." },
+          { jp: "文房具", hira: "ぶんぼうぐ", romaji: "bunbougu", id: "alat tulis", sentence: "______ うりばは どこですか？", trans: "Di mana bagian alat tulis?" },
+          { jp: "雑貨", hira: "ざっか", romaji: "zakka", id: "pernak-pernik", sentence: "かわいい ______ を かいました。", trans: "Membeli pernak-pernik yang lucu." },
+          { jp: "肌着", hira: "はだぎ", romaji: "hadagi", id: "pakaian dalam", sentence: "______ を 2まい かいました。", trans: "Membeli 2 helai pakaian dalam." },
+          { jp: "靴", hira: "くつ", romaji: "kutsu", id: "sepatu", sentence: "しろい ______ が ほしいです。", trans: "Saya ingin sepatu putih." },
+          { jp: "バッグ", hira: "ばっぐ", romaji: "baggu", id: "tas", sentence: "この ______ は いくらですか？", trans: "Berapa harga tas ini?" },
+          { jp: "スポーツ用品", hira: "すぽーつようひん", romaji: "supootsuyouhin", id: "peralatan olahraga", sentence: "______ は 6かいに あります。", trans: "Peralatan olahraga ada di lantai 6." },
+          { jp: "服飾雑貨", hira: "ふくしょくざっか", romaji: "fukushokuzakka", id: "aksesori", sentence: "______ うりばで ぼうしを みます。", trans: "Melihat topi di bagian aksesori." },
+          { jp: "化粧品", hira: "けしょうひん", romaji: "keshouhin", id: "kosmetik", sentence: "______ は 1かいに あります。", trans: "Kosmetik ada di lantai 1." },
+          { jp: "食料品", hira: "しょくりょうひん", romaji: "shokuryouhin", id: "produk makanan", sentence: "______ は ちか1かいです。", trans: "Produk makanan ada di lantai basement 1." },
+          { jp: "酒", hira: "さけ", romaji: "sake", id: "minuman beralkohol", sentence: "おみやげに ______ を かいます。", trans: "Membeli minuman beralkohol untuk oleh-oleh." },
+          { jp: "銘店", hira: "めいてん", romaji: "meiten", id: "toko terkenal", sentence: "______ の おかしを かいました。", trans: "Membeli kue dari toko terkenal." },
+          { jp: "ドライヤー", hira: "どらいやー", romaji: "doraiyaa", id: "pengering rambut", sentence: "______ を つかって かみを かわかします。", trans: "Mengeringkan rambut memakai pengering rambut." },
+          { jp: "カメラ", hira: "かめら", romaji: "kamera", id: "kamera", sentence: "______ は なんかいですか？", trans: "Kamera di lantai berapa?" },
+          { jp: "スマホケース", hira: "すまほけーす", romaji: "sumahokeesu", id: "pelindung ponsel", sentence: "あたらしい ______ を かいました。", trans: "Membeli pelindung ponsel baru." },
+          { jp: "延長コード", hira: "えんちょうこーど", romaji: "enchoukoodo", id: "kabel sambungan listrik", sentence: "______ が ほしいです。", trans: "Saya ingin kabel sambungan listrik." },
+          { jp: "何階", hira: "なんかい", romaji: "nankai", id: "lantai berapa", sentence: "くつは ______ ですか？", trans: "Sepatu di lantai berapa?" },
+          { jp: "こちら", hira: "こちら", romaji: "kochira", id: "di sebelah sini", sentence: "いりぐちは ______ です。", trans: "Pintu masuk ada di sebelah sini." },
+          { jp: "～でございます", hira: "でございます", romaji: "degozaimasu", id: "bentuk sopan dari です", sentence: "おかいけいは 1,000えん ______ 。", trans: "Totalnya 1.000 yen (sopan)." },
+          { jp: "ご案内します", hira: "ごあんないします", romaji: "goannaishimasu", id: "akan saya antarkan", sentence: "おせきへ ______ 。", trans: "Akan saya antarkan ke tempat duduk." },
+          { jp: "～になります", hira: "になります", romaji: "ninarimasu", id: "bentuk sopan dari です", sentence: "おかいけいは 500えん ______ 。", trans: "Totalnya menjadi 500 yen." },
+          { jp: "1階", hira: "いっかい", romaji: "ikkai", id: "lantai satu", sentence: "トイレは ______ に あります。", trans: "Toilet ada di lantai satu." },
+          { jp: "2階", hira: "にかい", romaji: "nikai", id: "lantai dua", sentence: "カフェは ______ です。", trans: "Kafe ada di lantai dua." },
+          { jp: "3階", hira: "さんかい", romaji: "sankai", id: "lantai tiga", sentence: "ほんやは ______ です。", trans: "Toko buku ada di lantai tiga." },
+          { jp: "4階", hira: "よんかい", romaji: "yonkai", id: "lantai empat", sentence: "かぐは ______ に あります。", trans: "Perabot ada di lantai empat." },
+          { jp: "5階", hira: "ごかい", romaji: "gokai", id: "lantai lima", sentence: "かでんは ______ です。", trans: "Peralatan elektronik di lantai lima." },
+          { jp: "6階", hira: "ろっかい", romaji: "rokkai", id: "lantai enam", sentence: "レストランは ______ です。", trans: "Restoran ada di lantai enam." },
+          { jp: "7階", hira: "ななかい", romaji: "nanakai", id: "lantai tujuh", sentence: "えいがかんは ______ です。", trans: "Bioskop ada di lantai tujuh." },
+          { jp: "8階", hira: "はちかい", romaji: "hachikai", id: "lantai delapan", sentence: "ジムは ______ に あります。", trans: "Gym ada di lantai delapan." },
+          { jp: "9階", hira: "きゅうかい", romaji: "kyuukai", id: "lantai sembilan", sentence: "オフィスは ______ です。", trans: "Kantor ada di lantai sembilan." },
+          { jp: "10階", hira: "じゅっかい", romaji: "jukkai", id: "lantai sepuluh", sentence: "てんぼうだいは ______ です。", trans: "Dek observasi ada di lantai sepuluh." },
+          { jp: "かっこいい", hira: "かっこいい", romaji: "kakkoii", id: "keren", sentence: "その ジャケット ______ ですね。", trans: "Jaket itu keren ya." },
+          { jp: "かわいい", hira: "かわいい", romaji: "kawaii", id: "lucu / imut", sentence: "この ねこは ______ です。", trans: "Kucing ini lucu." },
+          { jp: "高い", hira: "たかい", romaji: "takai", id: "mahal", sentence: "あの コートは ______ です。", trans: "Mantel itu mahal." },
+          { jp: "安い", hira: "やすい", romaji: "yasui", id: "murah", sentence: "この ショップは ______ です。", trans: "Toko ini murah." },
+          { jp: "おもしろい", hira: "おもしろい", romaji: "omoshiroi", id: "menarik", sentence: "この ほんは ______ です。", trans: "Buku ini menarik." },
+          { jp: "きれい(な)", hira: "きれい", romaji: "kirei", id: "cantik", sentence: "はなが ______ ですね。", trans: "Bunganya cantik ya." },
+          { jp: "すてき(な)", hira: "すてき", romaji: "suteki", id: "sangat bagus / luar biasa", sentence: "______ な ドレスですね。", trans: "Gaun yang sangat bagus ya." },
+          { jp: "おしゃれ(な)", hira: "おしゃれ", romaji: "oshare", id: "modis / bergaya", sentence: "あの みせは ______ です。", trans: "Toko itu modis." },
+          { jp: "変(な)", hira: "へん", romaji: "hen", id: "aneh", sentence: "ちょっと ______ な いろですね。", trans: "Warnanya agak aneh ya." },
+          { jp: "かばん", hira: "かばん", romaji: "kaban", id: "tas", sentence: "くろい ______ を もっています。", trans: "Saya membawa tas hitam." },
+          { jp: "くつ下", hira: "くつした", romaji: "kutsushita", id: "kaus kaki", sentence: "______ を 3そく かいました。", trans: "Membeli 3 pasang kaus kaki." },
+          { jp: "シャツ", hira: "しゃつ", romaji: "shatsu", id: "kemeja", sentence: "しろい ______ を きます。", trans: "Memakai kemeja putih." },
+          { jp: "ズボン", hira: "ずぼん", romaji: "zubon", id: "celana panjang", sentence: "この ______ は ながいです。", trans: "Celana panjang ini panjang." },
+          { jp: "パンツ", hira: "ぱんつ", romaji: "pantsu", id: "celana", sentence: "あおい ______ を はきます。", trans: "Memakai celana biru." },
+          { jp: "Tシャツ", hira: "てぃーしゃつ", romaji: "tiishatsu", id: "kaus", sentence: "なつに ______ を きます。", trans: "Memakai kaus di musim panas." },
+          { jp: "ワンピース", hira: "わんぴーす", romaji: "wanpiisu", id: "baju terusan", sentence: "あかい ______ が かわいいです。", trans: "Baju terusan merah itu lucu." },
+          { jp: "ネクタイ", hira: "ねくたい", romaji: "nekutai", id: "dasi", sentence: "ちちに ______ を あげます。", trans: "Memberi dasi kepada ayah." },
+          { jp: "帽子", hira: "ぼうし", romaji: "boushi", id: "topi", sentence: "あついから ______ を かぶります。", trans: "Karena panas saya memakai topi." },
+          { jp: "傘", hira: "かさ", romaji: "kasa", id: "payung", sentence: "あめですから ______ を さします。", trans: "Karena hujan saya memakai payung." },
+          { jp: "ジャケット", hira: "じゃけっと", romaji: "jaketto", id: "jaket", sentence: "さむいので ______ を きます。", trans: "Karena dingin saya memakai jaket." },
+          { jp: "コート", hira: "こーと", romaji: "kooto", id: "mantel", sentence: "ふゆに ______ を かいます。", trans: "Membeli mantel di musim dingin." },
+          { jp: "それに", hira: "それに", romaji: "soreni", id: "selain itu", sentence: "おいしいです。 ______ やすいです。", trans: "Enak. Selain itu murah." },
+          { jp: "本当!", hira: "ほんとう", romaji: "hontou", id: "iya, benar!", sentence: "______ に すごいですね！", trans: "Benar-benar hebat ya!" },
+          { jp: "入口", hira: "いりぐち", romaji: "iriguchi", id: "pintu masuk", sentence: "______ は こちらです。", trans: "Pintu masuk ada di sebelah sini." },
+          { jp: "出口", hira: "でぐち", romaji: "deguchi", id: "pintu keluar", sentence: "______ は あちらです。", trans: "Pintu keluar ada di sebelah sana." },
+          { jp: "化粧室", hira: "けしょうしつ", romaji: "kesoushitsu", id: "kamar kecil", sentence: "______ は どこですか？", trans: "Di mana kamar kecil?" },
+          { jp: "非常口", hira: "ひじょうぐち", romaji: "hijouguchi", id: "pintu darurat", sentence: "みどりの サインは ______ です。", trans: "Tanda hijau itu adalah pintu darurat." },
+          { jp: "お客様", hira: "おきゃくさま", romaji: "okyakusama", id: "pelanggan ragam hormat", sentence: "______ 、いらっしゃいませ。", trans: "Selamat datang, pelanggan." },
+          { jp: "押す", hira: "おす", romaji: "osu", id: "dorong", sentence: "ドアを ______ て ください。", trans: "Silakan dorong pintunya." },
+          { jp: "引く", hira: "ひく", romaji: "hiku", id: "tarik", sentence: "ドアを ______ て ください。", trans: "Silakan tarik pintunya." },
+          { jp: "開く", hira: "ひらく", romaji: "hiraku", id: "buka", sentence: "ドアが ______ きます。", trans: "Pintunya terbuka." },
+          { jp: "閉じる", hira: "とじる", romaji: "tojiru", id: "tutup", sentence: "エレベーターが ______ じます。", trans: "Liftnya menutup." },
+          { jp: "上り", hira: "のぼり", romaji: "nobori", id: "naik", sentence: "______ の エスカレーターです。", trans: "Ini eskalator naik." },
+          { jp: "下り", hira: "くだり", romaji: "kudari", id: "turun", sentence: "______ の エスカレーターです。", trans: "Ini eskalator turun." }
+        ]
+      },
+      16: {
+        title: "Bab 16",
+        jpTitle: "これ、いくらですか？",
+        topic: "Harga & Belanja",
+        vocab: [
+          { jp: "1円", hira: "いちえん", romaji: "ichien", id: "1 yen", sentence: "これは ______ です。", trans: "Ini 1 yen." },
+          { jp: "5円", hira: "ごえん", romaji: "goen", id: "5 yen", sentence: "おさいふに ______ が あります。", trans: "Ada 5 yen di dompet." },
+          { jp: "10円", hira: "じゅうえん", romaji: "juuen", id: "10 yen", sentence: "______ だまを もっています。", trans: "Memiliki koin 10 yen." },
+          { jp: "50円", hira: "ごじゅうえん", romaji: "gojuuen", id: "50 yen", sentence: "______ だまが 1まい あります。", trans: "Ada 1 koin 50 yen." },
+          { jp: "100", hira: "ひゃく", romaji: "hyaku", id: "seratus", sentence: "______ から 200まで かぞえます。", trans: "Menghitung dari seratus sampai dua ratus." },
+          { jp: "200", hira: "にひゃく", romaji: "nihyaku", id: "dua ratus", sentence: "______ グラム ください。", trans: "Tolong dua ratus gram." },
+          { jp: "300", hira: "さんびゃく", romaji: "sanbyaku", id: "tiga ratus", sentence: "______ ページ あります。", trans: "Ada tiga ratus halaman." },
+          { jp: "400", hira: "よんひゃく", romaji: "yonhyaku", id: "empat ratus", sentence: "______ メートル あるきました。", trans: "Berjalan empat ratus meter." },
+          { jp: "500", hira: "ごひゃく", romaji: "gohyaku", id: "lima ratus", sentence: "______ にん きました。", trans: "Lima ratus orang datang." },
+          { jp: "600", hira: "ろっぴゃく", romaji: "roppyaku", id: "enam ratus", sentence: "______ グラム かいました。", trans: "Membeli enam ratus gram." },
+          { jp: "700", hira: "ななひゃく", romaji: "nanahyaku", id: "tujuh ratus", sentence: "______ きろ あります。", trans: "Ada tujuh ratus kilo." },
+          { jp: "800", hira: "はっぴゃく", romaji: "happyaku", id: "delapan ratus", sentence: "______ ねん まえです。", trans: "Delapan ratus tahun yang lalu." },
+          { jp: "900", hira: "きゅうひゃく", romaji: "kyuuhyaku", id: "sembilan ratus", sentence: "______ まい あります。", trans: "Ada sembilan ratus lembar." },
+          { jp: "1,000", hira: "せん", romaji: "sen", id: "seribu", sentence: "______ にん います。", trans: "Ada seribu orang." },
+          { jp: "2,000", hira: "にせん", romaji: "nisen", id: "dua ribu", sentence: "______ 20年です。", trans: "Tahun dua ribu dua puluh." },
+          { jp: "3,000", hira: "さんぜん", romaji: "sanzen", id: "tiga ribu", sentence: "______ メートルです。", trans: "Tiga ribu meter." },
+          { jp: "4,000", hira: "よんせん", romaji: "yonsen", id: "empat ribu", sentence: "______ きろ はしりました。", trans: "Berlari empat ribu kilo." },
+          { jp: "5,000", hira: "ごせん", romaji: "gosen", id: "lima ribu", sentence: "______ ぽ あるきました。", trans: "Berjalan lima ribu langkah." },
+          { jp: "6,000", hira: "ろくせん", romaji: "rokusen", id: "enam ribu", sentence: "______ グラムです。", trans: "Enam ribu gram." },
+          { jp: "7,000", hira: "ななせん", romaji: "nanasen", id: "tujuh ribu", sentence: "______ 人です。", trans: "Tujuh ribu orang." },
+          { jp: "8,000", hira: "はっせん", romaji: "hassen", id: "delapan ribu", sentence: "______ メートルです。", trans: "Delapan ribu meter." },
+          { jp: "9,000", hira: "きゅうせん", romaji: "kyuusen", id: "sembilan ribu", sentence: "______ まい あります。", trans: "Ada sembilan ribu lembar." },
+          { jp: "10,000", hira: "いちまん", romaji: "ichiman", id: "sepuluh ribu", sentence: "______ にん あつまりました。", trans: "Sepuluh ribu orang berkumpul." },
+          { jp: "100円", hira: "ひゃくえん", romaji: "hyakuen", id: "100 yen", sentence: "この ペンは ______ です。", trans: "Pulpen ini 100 yen." },
+          { jp: "200円", hira: "にひゃくえん", romaji: "nihyakuen", id: "200 yen", sentence: "おちゃは ______ です。", trans: "Teh itu 200 yen." },
+          { jp: "300円", hira: "さんびゃくえん", romaji: "sanbyakuen", id: "300 yen", sentence: "コーヒーは ______ です。", trans: "Kopi itu 300 yen." },
+          { jp: "400円", hira: "よんひゃくえん", romaji: "yonhyakuen", id: "400 yen", sentence: "パンは ______ です。", trans: "Roti itu 400 yen." },
+          { jp: "500円", hira: "ごひゃくえん", romaji: "gohyakuen", id: "500 yen", sentence: "ランチは ______ です。", trans: "Makan siang itu 500 yen." },
+          { jp: "600円", hira: "ろっぴゃくえん", romaji: "roppyakuen", id: "600 yen", sentence: "おべんとうは ______ です。", trans: "Bento itu 600 yen." },
+          { jp: "700円", hira: "ななひゃくえん", romaji: "nanahyakuen", id: "700 yen", sentence: "カレーは ______ です。", trans: "Kari itu 700 yen." },
+          { jp: "800円", hira: "はっぴゃくえん", romaji: "happyakuen", id: "800 yen", sentence: "ラーメンは ______ です。", trans: "Ramen itu 800 yen." },
+          { jp: "900円", hira: "きゅうひゃくえん", romaji: "kyuuhyakuen", id: "900 yen", sentence: "ケーキは ______ です。", trans: "Kue itu 900 yen." },
+          { jp: "1,000円", hira: "せんえん", romaji: "senen", id: "1,000 yen", sentence: "______ で かいました。", trans: "Saya membelinya dengan 1.000 yen." },
+          { jp: "2,000円", hira: "にせんえん", romaji: "nisenen", id: "2,000 yen", sentence: "Tシャツは ______ です。", trans: "Kaus itu 2.000 yen." },
+          { jp: "3,000円", hira: "さんぜんえん", romaji: "sanzenen", id: "3,000 yen", sentence: "シャツは ______ です。", trans: "Kemeja itu 3.000 yen." },
+          { jp: "4,000円", hira: "よんせんえん", romaji: "yonsenen", id: "4,000 yen", sentence: "ズボンは ______ です。", trans: "Celana itu 4.000 yen." },
+          { jp: "5,000円", hira: "ごせんえん", romaji: "gosenen", id: "5,000 yen", sentence: "バッグは ______ です。", trans: "Tas itu 5.000 yen." },
+          { jp: "6,000円", hira: "ろくせんえん", romaji: "rokusenen", id: "6,000 yen", sentence: "チケットは ______ です。", trans: "Tiket itu 6.000 yen." },
+          { jp: "7,000円", hira: "ななせんえん", romaji: "nanasenen", id: "7,000 yen", sentence: "ジャケットは ______ です。", trans: "Jaket itu 7.000 yen." },
+          { jp: "8,000円", hira: "はっせんえん", romaji: "hassenen", id: "8,000 yen", sentence: "くつは ______ です。", trans: "Sepatu itu 8.000 yen." },
+          { jp: "9,000円", hira: "きゅうせんえん", romaji: "kyuusenen", id: "9,000 yen", sentence: "かばんは ______ です。", trans: "Tas itu 9.000 yen." },
+          { jp: "10,000円", hira: "いちまんえん", romaji: "ichimanen", id: "10,000 yen", sentence: "ホテルは ______ です。", trans: "Hotel itu 10.000 yen." },
+          { jp: "いくら", hira: "いくら", romaji: "ikura", id: "berapa harga", sentence: "これ、______ ですか？", trans: "Ini berapa harganya?" },
+          { jp: "カレンダー", hira: "かれんだー", romaji: "karendaa", id: "kalender", sentence: "らいねんの ______ を かいました。", trans: "Membeli kalender tahun depan." },
+          { jp: "お菓子", hira: "おかし", romaji: "okashi", id: "kue / kudapan", sentence: "おみやげに ______ を かいます。", trans: "Membeli kue untuk oleh-oleh." },
+          { jp: "招き猫", hira: "まねきねこ", romaji: "manekineko", id: "pajangan kucing pembawa keberuntungan", sentence: "みせに ______ が あります。", trans: "Di toko ada pajangan kucing pembawa keberuntungan." },
+          { jp: "その", hira: "その", romaji: "sono", id: "~ itu dekat pendengar", sentence: "______ ペンは いくらですか？", trans: "Berapa harga pulpen itu (dekat pendengar)?" },
+          { jp: "それ", hira: "それ", romaji: "sore", id: "itu dekat pendengar", sentence: "______ を ください。", trans: "Tolong yang itu (dekat pendengar)." },
+          { jp: "この", hira: "この", romaji: "kono", id: "~ ini dekat pembicara", sentence: "______ りんごは やすいです。", trans: "Apel ini murah." },
+          { jp: "これ", hira: "これ", romaji: "kore", id: "ini dekat pembicara", sentence: "______ は おいしいです。", trans: "Ini enak." },
+          { jp: "あの", hira: "あの", romaji: "ano", id: "~ itu jauh", sentence: "______ みせは おおきいです。", trans: "Toko itu (jauh) besar." },
+          { jp: "あれ", hira: "あれ", romaji: "are", id: "itu jauh", sentence: "______ は なんですか？", trans: "Apa itu (jauh)?" },
+          { jp: "いいです", hira: "いいです", romaji: "iidesu", id: "tidak, terima kasih", sentence: "ふくろは ______ 。", trans: "Kantong belanjanya tidak, terima kasih." },
+          { jp: "たい焼き", hira: "たいやき", romaji: "taiyaki", id: "taiyaki", sentence: "あつい ______ を たべます。", trans: "Makan taiyaki hangat." },
+          { jp: "コロッケ", hira: "ころっけ", romaji: "korokke", id: "kroket", sentence: "______ を 2こ ください。", trans: "Tolong 2 buah kroket." },
+          { jp: "シュウマイ", hira: "しゅうまい", romaji: "shuumai", id: "shumai / dimsum", sentence: "______ は おいしいです。", trans: "Shumai itu enak." },
+          { jp: "ひき肉", hira: "ひきにく", romaji: "hikiniku", id: "daging giling", sentence: "______ 200g ください。", trans: "Tolong 200g daging giling." },
+          { jp: "チョコレートケーキ", hira: "ちょこれーとけーき", romaji: "chokoreetokeeki", id: "kue cokelat", sentence: "たんじょうびに ______ を たべます。", trans: "Makan kue cokelat saat ulang tahun." },
+          { jp: "チーズケーキ", hira: "ちーずけーき", romaji: "chiizukeeki", id: "kue keju", sentence: "______ が だいすきです。", trans: "Saya sangat suka kue keju." },
+          { jp: "昆布", hira: "こんぶ", romaji: "konbu", id: "kombu / ganggang laut", sentence: "______ の おにぎりを かいます。", trans: "Membeli onigiri ganggang laut." },
+          { jp: "たらこ", hira: "たらこ", romaji: "tarako", id: "telur ikan cod", sentence: "______ パスタを たべました。", trans: "Makan pasta telur ikan cod." },
+          { jp: "梅", hira: "うめ", romaji: "ume", id: "acar plum", sentence: "______ の おにぎりは すっぱいです。", trans: "Onigiri acar plum itu asam." },
+          { jp: "～個", hira: "こ", romaji: "ko", id: "~ buah benda kecil", sentence: "たまごを 3 ______ かいます。", trans: "Membeli 3 buah telur." },
+          { jp: "～g", hira: "ぐらむ", romaji: "guramu", id: "~ gram", sentence: "にくを 300 ______ ください。", trans: "Tolong 300 gram daging." },
+          { jp: "～ずつ", hira: "ずつ", romaji: "zutsu", id: "masing-masing ~", sentence: "1こ ______ ください。", trans: "Tolong masing-masing 1 buah." },
+          { jp: "かしこまりました", hira: "かしこまりました", romaji: "kashikomarimashita", id: "saya mengerti ragam hormat", sentence: "______ 。しょうしょう おまちください。", trans: "Saya mengerti. Mohon tunggu sebentar." },
+          { jp: "1個", hira: "いっこ", romaji: "ikko", id: "1 buah", sentence: "コロッケを ______ ください。", trans: "Tolong 1 buah kroket." },
+          { jp: "2個", hira: "にこ", romaji: "niko", id: "2 buah", sentence: "みかんを ______ たべました。", trans: "Makan 2 buah jeruk." },
+          { jp: "3個", hira: "さんこ", romaji: "sanko", id: "3 buah", sentence: "おにぎりを ______ かいます。", trans: "Membeli 3 buah onigiri." },
+          { jp: "4個", hira: "よんこ", romaji: "yonko", id: "4 buah", sentence: "ケーキを ______ かいました。", trans: "Membeli 4 buah kue." },
+          { jp: "5個", hira: "ごこ", romaji: "goko", id: "5 buah", sentence: "りんごが ______ あります。", trans: "Ada 5 buah apel." },
+          { jp: "6個", hira: "ろっこ", romaji: "rokko", id: "6 buah", sentence: "ぎょうざを ______ たべます。", trans: "Makan 6 buah gyoza." },
+          { jp: "7個", hira: "ななこ", romaji: "nanako", id: "7 buah", sentence: "アメが ______ あります。", trans: "Ada 7 buah permen." },
+          { jp: "8個", hira: "はっこ", romaji: "hakko", id: "8 buah", sentence: "たこやきを ______ ください。", trans: "Tolong 8 buah takoyaki." },
+          { jp: "9個", hira: "きゅうこ", romaji: "kyuuko", id: "9 buah", sentence: "たまごが ______ あります。", trans: "Ada 9 buah telur." },
+          { jp: "10個", hira: "じゅっこ", romaji: "jukko", id: "10 buah", sentence: "トマトを ______ かいました。", trans: "Membeli 10 buah tomat." },
+          { jp: "何個", hira: "なんこ", romaji: "nanko", id: "berapa buah", sentence: "りんごを ______ かいますか？", trans: "Membeli berapa buah apel?" },
+          { jp: "温める", hira: "あたためる", romaji: "atatameru", id: "menghangatkan", sentence: "こちら、______ ますか？", trans: "Apakah ini dihangatkan?" },
+          { jp: "袋", hira: "ふくろ", romaji: "fukuro", id: "kantong belanja", sentence: "______ は どうしますか？", trans: "Bagaimana dengan kantong belanjanya?" },
+          { jp: "スイカ", hira: "すいか", romaji: "suika", id: "kartu prabayar Suica", sentence: "______ で はらいます。", trans: "Membayar dengan kartu Suica." },
+          { jp: "タッチする", hira: "たっちする", romaji: "tacchisuru", id: "menempelkan / menyentuhkan", sentence: "ここに カードを ______ してください。", trans: "Silakan tempelkan kartu di sini." },
+          { jp: "だいじょうぶです", hira: "だいじょうぶです", romaji: "daijoubudesu", id: "tidak usah", sentence: "ふくろは ______ 。", trans: "Kantong belanjanya tidak usah." },
+          { jp: "～でお願いします", hira: "でおねがいします", romaji: "deonegaishimasu", id: "saya ingin bayar dengan ~", sentence: "カード ______ 。", trans: "Saya ingin bayar dengan kartu." },
+          { jp: "お次の方", hira: "おつぎのかた", romaji: "otsuginokata", id: "pelanggan berikutnya", sentence: "______ 、どうぞ。", trans: "Pelanggan berikutnya, silakan." },
+          { jp: "おつけしますか", hira: "おつけしますか", romaji: "otsukeshimasuka", id: "perlu saya tambahkan", sentence: "おはしは ______ ？", trans: "Apakah perlu saya tambahkan sumpit?" },
+          { jp: "お会計", hira: "おかいけい", romaji: "okaikei", id: "total pembayaran", sentence: "______ 、1,200えんになります。", trans: "Total pembayarannya menjadi 1.200 yen." },
+          { jp: "おはし", hira: "おはし", romaji: "ohashi", id: "sumpit", sentence: "______ を おつけしますか？", trans: "Perlu ditambahkan sumpit?" },
+          { jp: "フォーク", hira: "ふぉーく", romaji: "fooku", id: "garpu", sentence: "______ を ください。", trans: "Tolong garpu." },
+          { jp: "ストロー", hira: "すとろー", romaji: "sutoroo", id: "sedotan", sentence: "ジュースに ______ を つけます。", trans: "Memberi sedotan pada jus." },
+          { jp: "クレジットカード", hira: "くれじっとかーど", romaji: "kurejittokaado", id: "kartu kredit", sentence: "______ で おねがいします。", trans: "Saya bayar dengan kartu kredit." },
+          { jp: "エディ", hira: "えでぃ", romaji: "edy", id: "kartu pembayaran Edy", sentence: "______ で しはらいます。", trans: "Membayar dengan kartu Edy." },
+          { jp: "ペイペイ", hira: "ぺいぺい", romaji: "paypay", id: "pembayaran QR PayPay", sentence: "______ は つかえますか？", trans: "Apakah bisa memakai PayPay?" },
+          { jp: "～割引", hira: "わりびき", romaji: "waribiki", id: "diskon sepersepuluh", sentence: "きょうは 2 ______ です。", trans: "Hari ini diskon 20%." },
+          { jp: "表示価格より", hira: "ひょうじかかくより", romaji: "hyoujikakakuyori", id: "dari harga tertera", sentence: "______ 10%びき です。", trans: "Diskon 10% dari harga tertera." },
+          { jp: "若鶏", hira: "わかどり", romaji: "wakadori", id: "ayam muda", sentence: "______ の からあげです。", trans: "Karaage dari ayam muda." },
+          { jp: "税込", hira: "ぜいこみ", romaji: "zeikomi", id: "termasuk pajak", sentence: "1,000えん ______ です。", trans: "1.000 yen termasuk pajak." },
+          { jp: "～%引", hira: "ぱーせんとびき", romaji: "paasentobiki", id: "diskon %", sentence: "ぜんぴん 10 ______ です。", trans: "Semua barang diskon 10%." },
+          { jp: "全品", hira: "ぜんぴん", romaji: "zenpin", id: "semua barang", sentence: "きょうは ______ セールです。", trans: "Hari ini semua barang obral." },
+          { jp: "一人暮らし", hira: "ひとりぐらし", romaji: "hitorigurashi", id: "tinggal sendiri", sentence: "______ の へやを さがしています。", trans: "Mencari kamar untuk tinggal sendiri." },
+          { jp: "応援", hira: "おうえん", romaji: "ouen", id: "dukungan / bantuan", sentence: "いつも ______ しています。", trans: "Selalu memberi dukungan." },
+          { jp: "セール", hira: "せーる", romaji: "seeru", id: "obral", sentence: "あしたから ______ が はじまります。", trans: "Mulai besok obral dimulai." },
+          { jp: "小型", hira: "こがた", romaji: "kogata", id: "ukuran kecil", sentence: "______ の かでんが やすいです。", trans: "Elektronik ukuran kecil itu murah." },
+          { jp: "さらに", hira: "さらに", romaji: "sarani", id: "tambahan lagi", sentence: "______ 10%びきに なります。", trans: "Tambahan lagi diskon 10%." },
+          { jp: "ポイントサービス", hira: "ぽいんとさーびす", romaji: "pointosaabisu", id: "poin penghargaan", sentence: "______ が あります。", trans: "Ada poin penghargaan." },
+          { jp: "～円引", hira: "えんびき", romaji: "enbiki", id: "diskon yen", sentence: "きょうは 50 ______ です。", trans: "Hari ini diskon 50 yen." },
+          { jp: "苺ショートケーキ", hira: "いちごしょーとけーき", romaji: "ichigoshookeeki", id: "kue bolu stroberi", sentence: "______ を 1こ ください。", trans: "Tolong 1 buah kue bolu stroberi." },
+          { jp: "本日", hira: "ほんじつ", romaji: "honjitsu", id: "hari ini", sentence: "______ は セールび です。", trans: "Hari ini adalah hari obral." },
+          { jp: "値下価格", hira: "ねさげかかく", romaji: "nesagekakaku", id: "harga setelah diskon", sentence: "______ は 800えんです。", trans: "Harga setelah diskon 800 yen." },
+          { jp: "税抜", hira: "ぜいぬき", romaji: "zeinuki", id: "belum termasuk pajak", sentence: "500えん ______ です。", trans: "500 yen belum termasuk pajak." },
+          { jp: "半額", hira: "はんがく", romaji: "hangaku", id: "setengah harga", sentence: "よるは おべんとうが ______ です。", trans: "Malam hari bento setengah harga." },
+          { jp: "レジにて", hira: "れじにて", romaji: "rejinite", id: "di kasir", sentence: "______ おしはらいください。", trans: "Silakan bayar di kasir." },
+          { jp: "国産銘柄鶏胸肉", hira: "こくさんめいがらとりむねにく", romaji: "kokusanmeigaratorimuneniku", id: "dada ayam lokal", sentence: "______ を 200グラム かいました。", trans: "Membeli 200 gram dada ayam lokal." },
+          { jp: "～円均一", hira: "えんきんいつ", romaji: "enkinitsu", id: "semua harga sama yen", sentence: "ここは 50 ______ です。", trans: "Di sini semua harga sama 50 yen." },
+          { jp: "ワゴン", hira: "わごん", romaji: "wagon", id: "troli", sentence: "______ の なかの ほんを みます。", trans: "Melihat buku di dalam troli." },
+          { jp: "商品", hira: "しょうひん", romaji: "shouhin", id: "produk", sentence: "この ______ は にんきです。", trans: "Produk ini populer." }
+        ]
+      },
+      17: {
+        title: "Bab 17",
+        jpTitle: "映画を見に行きました",
+        topic: "Akhir Pekan & Aktivitas",
+        vocab: [
+          { jp: "休み", hira: "やすみ", romaji: "yasumi", id: "libur", sentence: "あしたは ______ です。", trans: "Besok libur." },
+          { jp: "運動する", hira: "うんどうする", romaji: "undousuru", id: "berolahraga", sentence: "こうえんで ______ します。", trans: "Berolahraga di taman." },
+          { jp: "服", hira: "ふく", romaji: "fuku", id: "pakaian", sentence: "あたらしい ______ を かいます。", trans: "Membeli pakaian baru." },
+          { jp: "買う", hira: "かう", romaji: "kau", id: "membeli", sentence: "デパートで ふくを ______ ます。", trans: "Membeli pakaian di department store." },
+          { jp: "飲みに行く", hira: "のみにいく", romaji: "nominiiku", id: "pergi minum alkohol", sentence: "しごとの あとで ______ ます。", trans: "Pergi minum alkohol setelah bekerja." },
+          { jp: "家族", hira: "かぞく", romaji: "kazoku", id: "keluarga", sentence: "______ で りょこうしました。", trans: "Berwisata dengan keluarga." },
+          { jp: "話す", hira: "はなす", romaji: "hanasu", id: "berbicara / bercakap-cakap", sentence: "ともだちと ______ しました。", trans: "Berbicara dengan teman." },
+          { jp: "コンサート", hira: "こんさーと", romaji: "konsaato", id: "konser", sentence: "______ に いきました。", trans: "Pergi ke konser." },
+          { jp: "ゆっくりする", hira: "ゆっくりする", romaji: "yukkurisuru", id: "bersantai", sentence: "うちで ______ しました。", trans: "Bersantai di rumah." },
+          { jp: "掃除する", hira: "そうじする", romaji: "soujisuru", id: "bersih-bersih", sentence: "へやを ______ しました。", trans: "Membersihkan kamar." },
+          { jp: "寝る", hira: "ねる", romaji: "neru", id: "tidur", sentence: "はやく ______ ました。", trans: "Tidur lebih awal." },
+          { jp: "ジム", hira: "じむ", romaji: "jimu", id: "gym / pusat kebugaran", sentence: "______ で うんどうします。", trans: "Berolahraga di gym." },
+          { jp: "週末", hira: "しゅうまつ", romaji: "shuumatsu", id: "akhir pekan", sentence: "______ は なにをしましたか？", trans: "Apa yang dilakukan akhir pekan?" },
+          { jp: "オーケストラ", hira: "おーけすとら", romaji: "ookesutora", id: "orkestra", sentence: "______ を ききにいきました。", trans: "Pergi mendengarkan orkestra." },
+          { jp: "昨日", hira: "きのう", romaji: "kinou", id: "kemarin", sentence: "______ えいがを みました。", trans: "Kemarin menonton film." },
+          { jp: "土日", hira: "どにち", romaji: "donichi", id: "Sabtu dan Minggu", sentence: "______ は やすみです。", trans: "Sabtu dan Minggu libur." },
+          { jp: "何も", hira: "なにも", romaji: "nanimo", id: "apa pun", sentence: "きのうは ______ しませんでした。", trans: "Kemarin tidak melakukan apa pun." },
+          { jp: "ネットで", hira: "ねっとで", romaji: "nettode", id: "online / daring", sentence: "______ チケットを かいました。", trans: "Membeli tiket secara online." },
+          { jp: "勉強", hira: "べんきょう", romaji: "benkyou", id: "belajar", sentence: "にほんごの ______ を します。", trans: "Belajar bahasa Jepang." },
+          { jp: "洗濯", hira: "せんたく", romaji: "sentaku", id: "cuci baju", sentence: "あさ ______ を しました。", trans: "Pagi hari mencuci baju." },
+          { jp: "掃除", hira: "そうじ", romaji: "souji", id: "bersih-bersih", sentence: "きょうは へやの ______ を します。", trans: "Hari ini bersih-bersih kamar." },
+          { jp: "国際フェスティバル", hira: "こくさいふぇすてぃばる", romaji: "kokusaifesutibaru", id: "festival internasional", sentence: "______ に いきました。", trans: "Pergi ke festival internasional." },
+          { jp: "楽しい", hira: "たのしい", romaji: "tanoshii", id: "menyenangkan", sentence: "パーティーは ______ かったです。", trans: "Pestanya menyenangkan." },
+          { jp: "おもしろい", hira: "おもしろい", romaji: "omoshiroi", id: "menarik", sentence: "その えいがは ______ かったです。", trans: "Film itu menarik." },
+          { jp: "いい", hira: "いい", romaji: "ii", id: "bagus", sentence: "きょうは ______ てんきですね。", trans: "Hari ini cuaca bagus ya." },
+          { jp: "まあまあ(な)", hira: "まあまあ", romaji: "maamaa", id: "lumayan", sentence: "えいがは ______ でした。", trans: "Filmnya lumayan." },
+          { jp: "大変(な)", hira: "たいへん", romaji: "taihen", id: "sulit / berat", sentence: "しごとが ______ でした。", trans: "Pekerjaannya berat." },
+          { jp: "一日中", hira: "いちにちじゅう", romaji: "ichinichijuu", id: "sepanjang hari", sentence: "______ うちに いました。", trans: "Berada di rumah sepanjang hari." },
+          { jp: "どこにも", hira: "どこにも", romaji: "dokonimo", id: "mana pun", sentence: "しゅうまつは ______ いきませんでした。", trans: "Akhir pekan tidak pergi ke mana pun." },
+          { jp: "よかった(です)", hira: "よかった", romaji: "yokatta", id: "bagus", sentence: "コンサートは ______ です。", trans: "Konsernya bagus." },
+          { jp: "ゴジラ", hira: "ごじら", romaji: "gojira", id: "Godzilla", sentence: "______ の えいがを みました。", trans: "Menonton film Godzilla." },
+          { jp: "すばらしい", hira: "すばらしい", romaji: "subarashii", id: "menakjubkan / luar biasa", sentence: "______ おんがくでした。", trans: "Musik yang menakjubkan." },
+          { jp: "つまらない", hira: "つまらない", romaji: "tsumaranai", id: "membosankan", sentence: "きょうは ちょっと ______ です。", trans: "Hari ini agak membosankan." },
+          { jp: "いまいち(な)", hira: "いまいち", romaji: "imaichi", id: "tidak begitu bagus", sentence: "りょうりは ______ でした。", trans: "Masakannya tidak begitu bagus." },
+          { jp: "家族で", hira: "かぞくで", romaji: "kazokude", id: "dengan keluarga", sentence: "______ こうえんに いきました。", trans: "Pergi ke taman dengan keluarga." },
+          { jp: "水族館", hira: "すいぞくかん", romaji: "suizokukan", id: "akuarium raksasa", sentence: "かぞくで ______ に いきました。", trans: "Pergi ke akuarium raksasa bersama keluarga." },
+          { jp: "ペンギン", hira: "ぺんぎん", romaji: "pengin", id: "penguin", sentence: "______ は かわいいです。", trans: "Penguin itu lucu." },
+          { jp: "そして", hira: "そして", romaji: "soshite", id: "kemudian", sentence: "ごはんを たべました。 ______ ねました。", trans: "Saya makan. Kemudian tidur." },
+          { jp: "クラゲ", hira: "くらげ", romaji: "kurage", id: "ubur-ubur", sentence: "______ を みました。", trans: "Melihat ubur-ubur." },
+          { jp: "気持ちいい", hira: "きもちいい", romaji: "kimochiii", id: "nyaman / menyegarkan", sentence: "かぜが ______ です。", trans: "Anginnya menyegarkan." },
+          { jp: "コスモス", hira: "こすもす", romaji: "kosumosu", id: "kenikir", sentence: "______ の はなが きれいです。", trans: "Bunga kenikir itu cantik." },
+          { jp: "花", hira: "はな", romaji: "hana", id: "bunga", sentence: "______ が きれいです。", trans: "Bunganya cantik." },
+          { jp: "気持ちよかった", hira: "きもちよかった", romaji: "kimochiyokatta", id: "rasanya nyaman", sentence: "おんせんは ______ です。", trans: "Onsen rasanya nyaman." },
+          { jp: "多い", hira: "おおい", romaji: "ooi", id: "banyak", sentence: "ひとが ______ かったです。", trans: "Orangnya banyak." },
+          { jp: "まだまだ", hira: "まだまだ", romaji: "madamada", id: "masih", sentence: "にほんごは ______ へたです。", trans: "Bahasa Jepang saya masih belum mahir." },
+          { jp: "元気(な)", hira: "げんき", romaji: "genki", id: "sehat / bugar", sentence: "おじいさんは ______ です。", trans: "Kakek sehat bugar." },
+          { jp: "お祝い", hira: "おいわい", romaji: "oiwai", id: "perayaan", sentence: "たんじょうびの ______ を しました。", trans: "Mengadakan perayaan ulang tahun." },
+          { jp: "寿司屋", hira: "すしや", romaji: "sushiya", id: "restoran sushi", sentence: "______ で たべました。", trans: "Makan di restoran sushi." },
+          { jp: "二人で", hira: "ふたりで", romaji: "futaride", id: "berdua", sentence: "ともだちと ______ いきました。", trans: "Pergi berdua dengan teman." },
+          { jp: "おいしい", hira: "おいしい", romaji: "oishii", id: "enak / lezat", sentence: "すしは とても ______ です。", trans: "Sushi sangat enak." },
+          { jp: "チケット", hira: "ちけっと", romaji: "chiketto", id: "tiket", sentence: "______ を かいます。", trans: "Membeli tiket." },
+          { jp: "大人", hira: "おとな", romaji: "otona", id: "dewasa", sentence: "______ は 1,000えんです。", trans: "Dewasa 1.000 yen." },
+          { jp: "高校生", hira: "こうこうせい", romaji: "koukousei", id: "siswa SMA", sentence: "______ は 800えんです。", trans: "Siswa SMA 800 yen." },
+          { jp: "小・中学生", hira: "しょうちゅうがくせい", romaji: "shouchuugakusei", id: "siswa SD dan SMP", sentence: "______ は 500えんです。", trans: "Siswa SD dan SMP 500 yen." },
+          { jp: "発売中", hira: "はつばいちゅう", romaji: "hatsubaichuu", id: "tersedia / sedang dijual", sentence: "チケットは ______ です。", trans: "Tiket sedang dijual." },
+          { jp: "入館券", hira: "にゅうかんけん", romaji: "nyuukanken", id: "tiket masuk", sentence: "______ は 1,000えんです。", trans: "Tiket masuknya 1.000 yen." },
+          { jp: "一般", hira: "いっぱん", romaji: "ippan", id: "umum", sentence: "______ の りょうきんです。", trans: "Ini tarif umum." },
+          { jp: "大学生", hira: "だいがくせい", romaji: "daigakusei", id: "mahasiswa", sentence: "______ は わりびきが あります。", trans: "Mahasiswa mendapat diskon." },
+          { jp: "中人", hira: "ちゅうにん", romaji: "chuunin", id: "remaja", sentence: "______ 1まい ください。", trans: "Tolong 1 tiket remaja." },
+          { jp: "小人", hira: "しょうにん", romaji: "shounin", id: "anak-anak", sentence: "______ は むりょうです。", trans: "Anak-anak gratis." },
+          { jp: "つり銭のお取り忘れに注意!", hira: "つりせんのおとりわすれにちゅうい", romaji: "tsurisennootoriwasurenichuui", id: "jangan lupa mengambil kembalian", sentence: "______ !", trans: "Jangan lupa mengambil kembalian!" },
+          { jp: "料金", hira: "りょうきん", romaji: "ryoukin", id: "tarif", sentence: "______ は いくらですか？", trans: "Berapa tarifnya?" },
+          { jp: "～歳以上", hira: "さいいじょう", romaji: "saiijou", id: "usia tahun ke atas", sentence: "12 ______ は おとなです。", trans: "Usia 12 tahun ke atas dihitung dewasa." },
+          { jp: "古総湯", hira: "こそうゆ", romaji: "kosouyu", id: "Pemandian Umum Kosoyu", sentence: "______ に はいりました。", trans: "Masuk ke Pemandian Umum Kosoyu." },
+          { jp: "営業時間", hira: "えいぎょうじかん", romaji: "eigyoujikan", id: "jam operasional", sentence: "______ は 9じからです。", trans: "Jam operasionalnya mulai jam 9." },
+          { jp: "休業日", hira: "きゅうぎょうび", romaji: "kyuugyoubi", id: "hari libur", sentence: "げつようびは ______ です。", trans: "Hari Senin adalah hari libur toko." },
+          { jp: "入浴", hira: "にゅうよく", romaji: "nyuuyoku", id: "mandi", sentence: "______ りょうきんは 500えんです。", trans: "Tarif mandi 500 yen." },
+          { jp: "毎月", hira: "まいつき", romaji: "maitsuki", id: "setiap bulan", sentence: "______ 1かい いきます。", trans: "Pergi 1 kali setiap bulan." },
+          { jp: "第～曜日", hira: "だいようび", romaji: "daiyoubi", id: "hari ke-", sentence: "______ すいようびは やすみです。", trans: "Hari Rabu ke- sekian libur." },
+          { jp: "正午", hira: "しょうご", romaji: "shougo", id: "jam 12 siang / tengah hari", sentence: "______ から あきます。", trans: "Buka mulai jam 12 siang." },
+          { jp: "食べ放題", hira: "たべほうだい", romaji: "tabehoudai", id: "makan sepuasnya", sentence: "やきにくの ______ に いきました。", trans: "Pergi ke yakiniku makan sepuasnya." },
+          { jp: "飲み放題", hira: "のみほうだい", romaji: "nomihoudai", id: "minum sepuasnya", sentence: "______ つきです。", trans: "Termasuk minum sepuasnya." },
+          { jp: "～名様より", hira: "めいさまより", romaji: "meisamayori", id: "orang atau lebih", sentence: "2 ______ ごりよういただけます。", trans: "Dapat digunakan mulai 2 orang atau lebih." },
+          { jp: "お1人様", hira: "おひとりさま", romaji: "ohitorisama", id: "satu orang ragam hormat", sentence: "______ 2,000えんです。", trans: "Satu orang 2.000 yen." },
+          { jp: "プラス", hira: "ぷらす", romaji: "purasu", id: "tambah", sentence: "______ 500えんです。", trans: "Tambah 500 yen." },
+          { jp: "全品", hira: "ぜんぴん", romaji: "zenpin", id: "semua barang", sentence: "______ やすくなります。", trans: "Semua barang menjadi murah." },
+          { jp: "～付き", hira: "つき", romaji: "tsuki", id: "termasuk", sentence: "あさごはん ______ の ホテルです。", trans: "Hotel termasuk sarapan." },
+          { jp: "パック", hira: "ぱっく", romaji: "pakku", id: "paket", sentence: "3じかん ______ を えらびます。", trans: "Memilih paket 3 jam." },
+          { jp: "ブース", hira: "ぶーす", romaji: "buusu", id: "stan / ruangan bersekat", sentence: "______ の せきを つかいます。", trans: "Menggunakan kursi ruangan bersekat." },
+          { jp: "個室", hira: "こしつ", romaji: "koshitsu", id: "ruangan privat", sentence: "______ は しずかです。", trans: "Ruangan privat itu tenang." },
+          { jp: "料金システム", hira: "りょうきんしすてむ", romaji: "ryoukinshisutemu", id: "sistem tarif", sentence: "______ を かくにんします。", trans: "Memeriksa sistem tarif." },
+          { jp: "基本料金", hira: "きほんりょうきん", romaji: "kihonryoukin", id: "tarif dasar", sentence: "______ は 300えんです。", trans: "Tarif dasarnya 300 yen." },
+          { jp: "延長料金", hira: "えんちょうりょうきん", romaji: "enchouryoukin", id: "biaya perpanjangan", sentence: "______ が かかります。", trans: "Dikenakan biaya perpanjangan." },
+          { jp: "～毎に", hira: "ごとに", romaji: "gotoni", id: "per ~", sentence: "10ぷん ______ 100えんです。", trans: "100 yen per 10 menit." },
+          { jp: "いつでも", hira: "いつでも", romaji: "itsudemo", id: "kapan pun / kapan saja", sentence: "______ きて ください。", trans: "Silakan datang kapan saja." },
+          { jp: "ナイト", hira: "ないと", romaji: "naito", id: "malam", sentence: "______ パックは おとくです。", trans: "Paket malam itu hemat." },
+          { jp: "鍵付き", hira: "かぎつき", romaji: "kagitsuki", id: "dengan kunci", sentence: "______ の こしつです。", trans: "Ruangan privat dengan kunci." },
+          { jp: "席", hira: "せき", romaji: "seki", id: "kursi", sentence: "まどがわの ______ に すわります。", trans: "Duduk di kursi dekat jendela." },
+          { jp: "完全(な)", hira: "かんぜん", romaji: "kanzen", id: "benar-benar / sepenuhnya", sentence: "______ な こしつです。", trans: "Benar-benar ruangan privat." },
+          { jp: "着く", hira: "つく", romaji: "tsuku", id: "tiba / sampai", sentence: "もうすぐ えきに ______ ます。", trans: "Sebentar lagi sampai di stasiun." },
+          { jp: "はじめて", hira: "はじめて", romaji: "hajimete", id: "pertama kalinya", sentence: "______ にほんへ いきました。", trans: "Pertama kalinya pergi ke Jepang." },
+          { jp: "また", hira: "また", romaji: "mata", id: "lagi", sentence: "______ あいましょう。", trans: "Sampai bertemu lagi." },
+          { jp: "着きました", hira: "つきました", romaji: "tsukimashita", id: "saya sudah sampai", sentence: "いま、いえに ______ 。", trans: "Sekarang, saya sudah sampai di rumah." }
+        ]
+      },
+      18: {
+        title: "Bab 18",
+        jpTitle: "温泉に入りたいです",
+        topic: "Liburan & Wisata",
+        vocab: [
+          { jp: "旅行する", hira: "りょこうする", romaji: "ryokousuru", id: "berwisata / bepergian", sentence: "にほんへ ______ したいです。", trans: "Ingin berwisata ke Jepang." },
+          { jp: "ともだち", hira: "ともだち", romaji: "tomodachi", id: "teman", sentence: "______ と いっしょに いきます。", trans: "Pergi bersama teman." },
+          { jp: "会う", hira: "あう", romaji: "au", id: "bertemu", sentence: "ともだちに ______ ます。", trans: "Bertemu dengan teman." },
+          { jp: "行く", hira: "いく", romaji: "iku", id: "pergi", sentence: "きょうとへ ______ たいです。", trans: "Ingin pergi ke Kyoto." },
+          { jp: "炊飯器", hira: "すいはんき", romaji: "suihanki", id: "penanak nasi", sentence: "______ を かいました。", trans: "Membeli penanak nasi." },
+          { jp: "買う", hira: "かう", romaji: "kau", id: "membeli", sentence: "おみやげを ______ たいです。", trans: "Ingin membeli oleh-oleh." },
+          { jp: "うち", hira: "うち", romaji: "uchi", id: "rumah", sentence: "______ に います。", trans: "Ada di rumah." },
+          { jp: "もうすぐ", hira: "もうすぐ", romaji: "mousugu", id: "sebentar lagi", sentence: "______ なつやすみですね。", trans: "Sebentar lagi libur musim panas ya." },
+          { jp: "夏休み", hira: "なつやすみ", romaji: "natsuyasumi", id: "libur musim panas", sentence: "______ は どこへ いきますか？", trans: "Libur musim panas mau pergi ke mana?" },
+          { jp: "広島", hira: "ひろしま", romaji: "hiroshima", id: "Hiroshima", sentence: "______ へ りょこうします。", trans: "Berwisata ke Hiroshima." },
+          { jp: "連休", hira: "れんきゅう", romaji: "renkyuu", id: "libur panjang", sentence: "______ に 温泉へ いきます。", trans: "Pergi ke onsen saat libur panjang." },
+          { jp: "どこか", hira: "どこか", romaji: "dokoka", id: "ke suatu tempat", sentence: "______ いきたいです。", trans: "Ingin pergi ke suatu tempat." },
+          { jp: "ゴールデンウィーク", hira: "ごーるでんうぃーく", romaji: "goorudenwiiku", id: "Golden Week", sentence: "______ の よていは？", trans: "Apa rencana Golden Week?" },
+          { jp: "予定", hira: "よてい", romaji: "yotei", id: "rencana", sentence: "やすみの ______ が あります。", trans: "Ada rencana untuk liburan." },
+          { jp: "池袋", hira: "いけぶくろ", romaji: "ikebukuro", id: "Ikebukuro", sentence: "______ で かいものします。", trans: "Berbelanja di Ikebukuro." },
+          { jp: "ディズニーランド", hira: "でぃずにーらんど", romaji: "dizuniirando", id: "Disneyland", sentence: "______ に いきたいです。", trans: "Ingin pergi ke Disneyland." },
+          { jp: "富士山", hira: "ふじさん", romaji: "fujisan", id: "Gunung Fuji", sentence: "______ に のぼりたいです。", trans: "Ingin mendaki Gunung Fuji." },
+          { jp: "登る", hira: "のぼる", romaji: "noboru", id: "mendaki", sentence: "やまに ______ ます。", trans: "Mendaki gunung." },
+          { jp: "京都", hira: "きょうと", romaji: "kyouto", id: "Kyoto", sentence: "______ で じんじゃを みます。", trans: "Melihat kuil Shinto di Kyoto." },
+          { jp: "神社", hira: "じんじゃ", romaji: "jinja", id: "kuil Shinto", sentence: "______ に いって しゃしんを とります。", trans: "Pergi ke kuil Shinto dan berfoto." },
+          { jp: "新幹線", hira: "しんかんせん", romaji: "shinkansen", id: "Shinkansen / kereta peluru", sentence: "______ に のりたいです。", trans: "Ingin naik Shinkansen." },
+          { jp: "雪", hira: "ゆき", romaji: "yuki", id: "salju", sentence: "ふゆに ______ を みたいです。", trans: "Ingin melihat salju di musim dingin." },
+          { jp: "見る", hira: "みる", romaji: "miru", id: "melihat / menonton", sentence: "きれいな けしきを ______ たいです。", trans: "Ingin melihat pemandangan yang indah." },
+          { jp: "どら焼き", hira: "どらやき", romaji: "dorayaki", id: "dorayaki", sentence: "______ を たべたいです。", trans: "Ingin makan dorayaki." },
+          { jp: "食べる", hira: "たべる", romaji: "taberu", id: "makan", sentence: "おいしい ものを ______ ます。", trans: "Makan makanan yang enak." },
+          { jp: "温泉", hira: "おんせん", romaji: "onsen", id: "onsen / pemandian air panas", sentence: "______ に はいりたいです。", trans: "Ingin masuk pemandian air panas." },
+          { jp: "入る", hira: "はいる", romaji: "hairu", id: "masuk", sentence: "ろてんぶろに ______ ました。", trans: "Masuk ke kolam berendam alam terbuka." },
+          { jp: "お土産", hira: "おみやげ", romaji: "omiyage", id: "oleh-oleh / buah tangan", sentence: "かぞくに ______ を かいます。", trans: "Membeli oleh-oleh untuk keluarga." },
+          { jp: "ぜひ", hira: "ぜひ", romaji: "zehi", id: "harus", sentence: "______ いって ください。", trans: "Anda harus pergi ke sana." },
+          { jp: "ほかに", hira: "ほかに", romaji: "hokani", id: "selain itu", sentence: "______ なにか ありますか？", trans: "Selain itu apakah ada lagi?" },
+          { jp: "あと", hira: "あと", romaji: "ato", id: "dan / juga", sentence: "______ 、すしも たべたいです。", trans: "Dan juga, ingin makan sushi." },
+          { jp: "どうして", hira: "どうして", romaji: "doushite", id: "mengapa / kenapa", sentence: "______ そこに いきたいですか？", trans: "Mengapa ingin pergi ke sana?" },
+          { jp: "行って", hira: "いって", romaji: "itte", id: "pergilah / anda harus pergi", sentence: "きょうとへ ______ みてください。", trans: "Pergilah mencoba ke Kyoto." },
+          { jp: "新宿", hira: "しんじゅく", romaji: "shinjuku", id: "Shinjuku", sentence: "______ は にぎやかです。", trans: "Shinjuku itu ramai." },
+          { jp: "須賀神社", hira: "すがじんじゃ", romaji: "sugajinja", id: "Kuil Suga", sentence: "______ に しゃしんを とりにいきます。", trans: "Pergi berfoto ke Kuil Suga." },
+          { jp: "君の名は。", hira: "きみのなは", romaji: "kiminonawa", id: "Kimi no Na wa / Your Name", sentence: "______ の えいがが すきです。", trans: "Suka film Kimi no Na wa." },
+          { jp: "ドラえもん", hira: "どらえもん", romaji: "doraemon", id: "Doraemon", sentence: "______ は どらやきが すきです。", trans: "Doraemon suka dorayaki." },
+          { jp: "写真", hira: "しゃしん", romaji: "shashin", id: "foto", sentence: "ふじさんの ______ を とりました。", trans: "Mengambil foto Gunung Fuji." },
+          { jp: "動画", hira: "どうが", romaji: "douga", id: "video", sentence: "______ を みました。", trans: "Menonton video." },
+          { jp: "友達をタグ付け", hira: "ともだちをたぐづけ", romaji: "tomodachiotaguzuke", id: "tandai orang", sentence: "しゃしんに ______ しました。", trans: "Menandai teman di foto." },
+          { jp: "気分", hira: "きぶん", romaji: "kibun", id: "perasaan", sentence: "いい ______ です。", trans: "Perasaan yang baik." },
+          { jp: "アクティビティ", hira: "あくてぃびてぃ", romaji: "akutibiti", id: "aktivitas", sentence: "たのしい ______ が あります。", trans: "Ada aktivitas yang menyenangkan." },
+          { jp: "チェックイン", hira: "ちぇっくいん", romaji: "chekkuin", id: "singgah", sentence: "ホテルに ______ しました。", trans: "Singgah / check-in di hotel." },
+          { jp: "露天風呂", hira: "ろてんぶろ", romaji: "rotenburo", id: "onsen outdoor / kolam berendam di alam terbuka", sentence: "はじめて ______ に はいりました。", trans: "Pertama kali masuk kolam berendam alam terbuka." },
+          { jp: "それに", hira: "それに", romaji: "soreni", id: "selain itu", sentence: "きれいです。 ______ しずかです。", trans: "Cantik. Selain itu tenang." },
+          { jp: "景色", hira: "けしき", romaji: "keshiki", id: "pemandangan", sentence: "______ が とても きれいでした。", trans: "Pemandangannya sangat indah." },
+          { jp: "それから", hira: "それから", romaji: "sorekara", id: "kemudian", sentence: "おんせんに はいりました。 ______ ごはんを たべました。", trans: "Masuk onsen. Kemudian makan." },
+          { jp: "鶏", hira: "とり", romaji: "tori", id: "ayam", sentence: "______ の りょうりが おいしいです。", trans: "Masakan ayamnya enak." },
+          { jp: "でも", hira: "でも", romaji: "demo", id: "tetapi", sentence: "あつかったです。 ______ たのしかったです。", trans: "Panas. Tetapi menyenangkan." },
+          { jp: "それは、よかったです", hira: "それはよかったです", romaji: "sorewayokattadesu", id: "wah, boleh juga / kedengarannya bagus", sentence: "______ ね。", trans: "Wah, boleh juga ya." },
+          { jp: "別府温泉", hira: "べっぷおんせん", romaji: "beppuonsen", id: "Onsen Beppu", sentence: "______ に いきました。", trans: "Pergi ke Onsen Beppu." }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE APLIKASI & STORAGE
+    // =========================================================================
+    const state = {
+      screen: 'intro', // intro | motivation | chapter | mode | quiz | result | scores
+      playerName: localStorage.getItem('kotoba_player_name') || '',
+      selectedChapter: null,
+      selectedMode: null, // 'mcq' | 'fill' | 'listening'
+      questions: [],
+      currentIndex: 0,
+      correctCount: 0,
+      answered: false,
+      lastScore: 0,
+      isPlayingAudio: false,
+      scores: JSON.parse(localStorage.getItem('kotoba_scores') || '{"15":null,"16":null,"17":null,"18":null}')
+    };
+
+    function saveScores() {
+      localStorage.setItem('kotoba_scores', JSON.stringify(state.scores));
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeAnswer(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    // Speech Synthesis untuk Mode Listening (ja-JP)
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = 0.85;
+      utter.pitch = 1.0;
+
+      state.isPlayingAudio = true;
+      updateWaveUI(true);
+
+      utter.onend = () => {
+        state.isPlayingAudio = false;
+        updateWaveUI(false);
+      };
+      utter.onerror = () => {
+        state.isPlayingAudio = false;
+        updateWaveUI(false);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateWaveUI(playing) {
+      const wave = document.getElementById('soundWave');
+      if (wave) {
+        if (playing) wave.classList.add('playing');
+        else wave.classList.remove('playing');
+      }
+    }
+
+    // =========================================================================
+    // 4. GENERATOR SOAL (SEBANYAK-BANYAKNYA PER BAB)
+    // =========================================================================
+    function generateQuestions(chapterId, mode) {
+      const vocabList = KOTOBA_DATA[chapterId].vocab;
+      const shuffled = shuffle(vocabList);
+
+      return shuffled.map((item) => {
+        if (mode === 'mcq') {
+          // 50% tanya arti Indonesia, 50% tanya kotoba Jepang
+          const askMeaning = Math.random() > 0.5;
+          const others = shuffle(vocabList.filter(v => v.jp !== item.jp)).slice(0, 3);
+          const options = shuffle([item, ...others]);
+          return {
+            type: 'mcq',
+            askMeaning,
+            item,
+            options
+          };
+        } else if (mode === 'fill') {
+          return {
+            type: 'fill',
+            item
+          };
+        } else {
+          return {
+            type: 'listening',
+            item
+          };
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    const app = document.getElementById('app');
+
+    function render() {
+      if (state.screen === 'intro') renderIntro();
+      else if (state.screen === 'motivation') renderMotivation();
+      else if (state.screen === 'chapter') renderChapterSelect();
+      else if (state.screen === 'mode') renderModeSelect();
+      else if (state.screen === 'quiz') renderQuiz();
+      else if (state.screen === 'result') renderResult();
+      else if (state.screen === 'scores') renderScoresList();
+    }
+
+    // --- 1. HALAMAN INTRO ---
+    function renderIntro() {
+      app.innerHTML = `
+        <section class="screen neon-card rounded-3xl p-8 sm:p-12 text-center">
+          <div class="inline-block px-4 py-1.5 rounded-full border border-white/30 bg-white/5 text-xs tracking-widest text-white/85 mb-5">
+            にほんごの ことばを べんきょうしよう
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight neon-text mb-3">
+            KOTOBA QUIZ
+          </h1>
+          <p class="text-sm sm:text-base text-white/70 mb-8 max-w-md mx-auto">
+            Uji kemampuan kosakata bahasa Jepangmu dengan mode Pilihan Ganda, Isi Kalimat Rumpang, dan Listening.
+          </p>
+
+          <form id="introForm" class="max-w-sm mx-auto space-y-4">
+            <div class="text-left">
+              <label for="playerName" class="block text-xs uppercase tracking-wider text-white/70 mb-2">Masukkan Nama Kamu</label>
+              <input
+                id="playerName"
+                type="text"
+                required
+                maxlength="30"
+                placeholder="Contoh: Kenji / Budi"
+                value="${escapeHtml(state.playerName)}"
+                class="neon-input w-full rounded-xl px-4 py-3.5 text-base"
+                autocomplete="off"
+              />
+            </div>
+            <button type="submit" class="btn-neon-primary w-full rounded-xl py-3.5 text-base font-bold tracking-wide cursor-pointer">
+              Mulai / Submit
+            </button>
+          </form>
+        </section>
+      `;
+
+      document.getElementById('introForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('playerName').value.trim();
+        if (!val) return;
+        state.playerName = val;
+        localStorage.setItem('kotoba_player_name', val);
+        state.screen = 'motivation';
+        render();
+      });
+    }
+
+    // --- 2. HALAMAN KATA PENYEMANGAT ---
+    function renderMotivation() {
+      app.innerHTML = `
+        <section class="screen neon-card rounded-3xl p-8 sm:p-12 text-center">
+          <div class="w-16 h-16 mx-auto mb-6 rounded-2xl border border-white/40 bg-white/5 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-bold neon-text mb-4">
+            Halo, ${escapeHtml(state.playerName)}!
+          </h2>
+          <p class="text-base sm:text-lg text-white/85 leading-relaxed mb-3 max-w-lg mx-auto">
+            Setiap kosakata yang kamu hafal hari ini adalah satu langkah lebih dekat menuju impianmu di Jepang. Jangan takut salah, terus berlatih dan percaya pada kemampuanmu!
+          </p>
+          <p class="text-sm sm:text-base text-white/60 mb-8 tracking-wide">
+            いっしょに がんばりましょう！
+          </p>
+          <button id="btnToChapters" class="btn-neon-primary rounded-xl px-10 py-3.5 text-base font-bold cursor-pointer">
+            Next →
+          </button>
+        </section>
+      `;
+
+      document.getElementById('btnToChapters').addEventListener('click', () => {
+        state.screen = 'chapter';
+        render();
+      });
+    }
+
+    // --- 3. HALAMAN PILIH BAB ---
+    function renderChapterSelect() {
+      const chapters = [15, 16, 17, 18];
+      app.innerHTML = `
+        <section class="screen neon-card rounded-3xl p-6 sm:p-10">
+          <div class="text-center mb-7">
+            <p class="text-xs uppercase tracking-widest text-white/60 mb-2">Selamat datang, ${escapeHtml(state.playerName)}</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold neon-text">Pilih Bab Kuis</h2>
+            <p class="text-sm text-white/65 mt-1">Setiap bab berdiri sendiri. Pilih satu untuk mulai.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
+            ${chapters.map(ch => {
+              const data = KOTOBA_DATA[ch];
+              const best = state.scores[ch];
+              return `
+                <button data-ch="${ch}" class="chapter-btn btn-neon rounded-2xl p-5 text-left flex flex-col justify-between min-h-[120px] cursor-pointer group">
+                  <div class="flex items-center justify-between w-full mb-2">
+                    <span class="text-lg font-extrabold tracking-wide">${data.title}</span>
+                    <span class="text-xs px-2.5 py-1 rounded-full border border-current opacity-80">
+                      ${best !== null ? `Terbaik: ${best}` : `${data.vocab.length} Soal`}
+                    </span>
+                  </div>
+                  <div class="text-sm font-medium opacity-90">${data.jpTitle}</div>
+                  <div class="text-xs opacity-65 mt-1">${data.topic}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button id="btnViewScores" class="btn-neon rounded-xl px-6 py-3 text-sm font-semibold cursor-pointer">
+              📊 List Nilai Semua Bab
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('.chapter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedChapter = Number(btn.dataset.ch);
+          state.screen = 'mode';
+          render();
+        });
+      });
+
+      document.getElementById('btnViewScores').addEventListener('click', () => {
+        state.screen = 'scores';
+        render();
+      });
+    }
+
+    // --- 4. HALAMAN PILIH TIPE SOAL ---
+    function renderModeSelect() {
+      const ch = KOTOBA_DATA[state.selectedChapter];
+      app.innerHTML = `
+        <section class="screen neon-card rounded-3xl p-6 sm:p-10">
+          <div class="text-center mb-7">
+            <span class="inline-block px-3.5 py-1 rounded-full border border-white/30 bg-white/5 text-xs mb-3">
+              ${ch.title} — ${ch.vocab.length} Kotoba
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold neon-text mb-1">Pilih Tipe Soal</h2>
+            <p class="text-sm text-white/65">${ch.jpTitle}</p>
+          </div>
+
+          <div class="space-y-3.5 mb-7">
+            <button data-mode="mcq" class="mode-btn btn-neon w-full rounded-2xl p-5 text-left flex items-center gap-4 cursor-pointer">
+              <div class="w-12 h-12 rounded-xl border border-current flex items-center justify-center shrink-0 text-xl font-bold">A</div>
+              <div>
+                <div class="font-bold text-base sm:text-lg">Pilihan Ganda</div>
+                <div class="text-xs sm:text-sm opacity-75">Tebak arti Bahasa Indonesia atau kotoba Jepang dari 4 pilihan.</div>
+              </div>
+            </button>
+
+            <button data-mode="fill" class="mode-btn btn-neon w-full rounded-2xl p-5 text-left flex items-center gap-4 cursor-pointer">
+              <div class="w-12 h-12 rounded-xl border border-current flex items-center justify-center shrink-0 text-lg font-bold">___</div>
+              <div>
+                <div class="font-bold text-base sm:text-lg">Mengisi Kotoba Kosong</div>
+                <div class="text-xs sm:text-sm opacity-75">Lengkapi kalimat Jepang rumpang dengan mengetik hiragana/romaji.</div>
+              </div>
+            </button>
+
+            <button data-mode="listening" class="mode-btn btn-neon w-full rounded-2xl p-5 text-left flex items-center gap-4 cursor-pointer">
+              <div class="w-12 h-12 rounded-xl border border-current flex items-center justify-center shrink-0">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="font-bold text-base sm:text-lg">Listening (Choukai)</div>
+                <div class="text-xs sm:text-sm opacity-75">Dengarkan suara bahasa Jepang, lalu ketik dalam bentuk Hiragana.</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="text-center">
+            <button id="btnBackToChapter" class="btn-neon rounded-xl px-6 py-2.5 text-sm cursor-pointer">
+              ← Kembali ke Pilih Bab
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedMode = btn.dataset.mode;
+          state.questions = generateQuestions(state.selectedChapter, state.selectedMode);
+          state.currentIndex = 0;
+          state.correctCount = 0;
+          state.answered = false;
+          state.screen = 'quiz';
+          render();
+        });
+      });
+
+      document.getElementById('btnBackToChapter').addEventListener('click', () => {
+        state.screen = 'chapter';
+        render();
+      });
+    }
+
+    // --- 5. HALAMAN KUIS ---
+    function renderQuiz() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      const progress = Math.round(((state.currentIndex) / total) * 100);
+      const currentScore = Math.round((state.correctCount / total) * 100);
+
+      let bodyHtml = '';
+
+      if (q.type === 'mcq') {
+        const promptText = q.askMeaning
+          ? `<div class="text-xs uppercase tracking-widest text-white/55 mb-2">Apa arti dari kotoba ini?</div>
+             <div class="text-3xl sm:text-5xl font-bold neon-text mb-1">${q.item.jp}</div>
+             <div class="text-sm text-white/60">${q.item.hira}</div>`
+          : `<div class="text-xs uppercase tracking-widest text-white/55 mb-2">Apa bahasa Jepang dari:</div>
+             <div class="text-2xl sm:text-4xl font-bold neon-text mb-1">${q.item.id}</div>`;
+
+        bodyHtml = `
+          <div class="text-center my-6">${promptText}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mcqOptions">
+            ${q.options.map((opt, idx) => `
+              <button data-idx="${idx}" class="mcq-opt btn-neon rounded-2xl p-4 text-center font-medium text-base cursor-pointer">
+                ${q.askMeaning ? opt.id : `<div>${opt.jp}</div><div class="text-xs opacity-65 mt-0.5">${opt.hira}</div>`}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'fill') {
+        bodyHtml = `
+          <div class="text-center my-6">
+            <div class="text-xs uppercase tracking-widest text-white/55 mb-3">Lengkapi kotoba yang kosong dengan Hiragana</div>
+            <div class="text-xl sm:text-2xl font-bold leading-relaxed neon-text mb-3">
+              ${q.item.sentence}
+            </div>
+            <div class="text-sm text-white/75 bg-white/5 border border-white/15 rounded-xl px-4 py-2.5 inline-block">
+              Petunjuk: ${q.item.trans}
+            </div>
+          </div>
+          <form id="textAnswerForm" class="max-w-md mx-auto space-y-3">
+            <input id="answerInput" type="text" autocomplete="off" placeholder="Ketik dalam hiragana..." class="neon-input w-full rounded-xl px-4 py-3.5 text-center text-lg" />
+            <button type="submit" class="btn-neon-primary w-full rounded-xl py-3 font-bold cursor-pointer">Cek Jawaban</button>
+          </form>
+        `;
+      } else if (q.type === 'listening') {
+        bodyHtml = `
+          <div class="text-center my-6">
+            <div class="text-xs uppercase tracking-widest text-white/55 mb-4">Dengarkan audio lalu ketik dengan Hiragana</div>
+            <div class="flex items-center justify-center gap-2 h-12 mb-4" id="soundWave">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <div class="flex items-center justify-center gap-3 mb-2">
+              <button type="button" id="btnPlayAudio" class="btn-neon-primary rounded-xl px-5 py-2.5 text-sm font-bold cursor-pointer">
+                🔊 Putar Suara
+              </button>
+              <button type="button" id="btnReplayAudio" class="btn-neon rounded-xl px-5 py-2.5 text-sm font-semibold cursor-pointer">
+                ↻ Putar Ulang
+              </button>
+            </div>
+            <p class="text-xs text-white/50 mt-2">Arti: ${q.item.id}</p>
+          </div>
+          <form id="textAnswerForm" class="max-w-md mx-auto space-y-3">
+            <input id="answerInput" type="text" autocomplete="off" placeholder="Ketik hiragana yang didengar..." class="neon-input w-full rounded-xl px-4 py-3.5 text-center text-lg" />
+            <button type="submit" class="btn-neon-primary w-full rounded-xl py-3 font-bold cursor-pointer">Cek Jawaban</button>
+          </form>
+        `;
+      }
+
+      app.innerHTML = `
+        <section id="quizCard" class="screen neon-card rounded-3xl p-6 sm:p-9">
+          <!-- Header Stats -->
+          <div class="flex items-center justify-between text-xs sm:text-sm text-white/75 mb-3">
+            <span class="font-semibold">${KOTOBA_DATA[state.selectedChapter].title} • ${state.currentIndex + 1} / ${total}</span>
+            <span>Skor: <strong class="text-white">${currentScore}</strong></span>
+          </div>
+          <!-- Progress Bar Neon -->
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-5">
+            <div class="h-full bg-white shadow-[0_0_12px_#ffffff] transition-all duration-300" style="width: ${progress}%"></div>
+          </div>
+
+          ${bodyHtml}
+
+          <!-- Feedback Area -->
+          <div id="feedbackBox" class="mt-5 hidden rounded-2xl p-4 text-center border"></div>
+
+          <!-- Navigation -->
+          <div class="mt-6 flex items-center justify-between">
+            <button id="btnQuitQuiz" class="text-xs sm:text-sm text-white/55 hover:text-white transition cursor-pointer">
+              ← Keluar Kuis
+            </button>
+            <button id="btnNextQuestion" class="btn-neon-primary hidden rounded-xl px-7 py-2.5 text-sm font-bold cursor-pointer">
+              Soal Berikutnya →
+            </button>
+          </div>
+        </section>
+      `;
+
+      // Attach listeners
+      document.getElementById('btnQuitQuiz').addEventListener('click', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        clearMood();
+        state.screen = 'mode';
+        render();
+      });
+
+      document.getElementById('btnNextQuestion').addEventListener('click', () => {
+        clearMood();
+        if (state.currentIndex + 1 < state.questions.length) {
+          state.currentIndex++;
+          state.answered = false;
+          render();
+        } else {
+          finishQuiz();
+        }
+      });
+
+      if (q.type === 'mcq') {
+        document.querySelectorAll('.mcq-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.answered) return;
+            const chosen = q.options[Number(btn.dataset.idx)];
+            const isCorrect = chosen.jp === q.item.jp;
+            handleAnswer(isCorrect, q.item);
+          });
+        });
+      } else {
+        if (q.type === 'listening') {
+          const play = () => speakJapanese(q.item.hira);
+          document.getElementById('btnPlayAudio').addEventListener('click', play);
+          document.getElementById('btnReplayAudio').addEventListener('click', play);
+          setTimeout(play, 280);
+        }
+
+        const input = document.getElementById('answerInput');
+        if (input) input.focus();
+
+        document.getElementById('textAnswerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (state.answered) return;
+          const userVal = normalizeAnswer(input.value);
+          if (!userVal) return;
+
+          const validHira = normalizeAnswer(q.item.hira);
+          const validJp = normalizeAnswer(q.item.jp);
+          const validRomaji = normalizeAnswer(q.item.romaji);
+
+          const isCorrect = q.type === 'listening'
+            ? (userVal === validHira || userVal === validJp)
+            : (userVal === validHira || userVal === validJp || userVal === validRomaji);
+
+          handleAnswer(isCorrect, q.item);
+        });
+      }
+    }
+
+    function handleAnswer(isCorrect, item) {
+      state.answered = true;
+      if (isCorrect) state.correctCount++;
+
+      const card = document.getElementById('quizCard');
+      const box = document.getElementById('feedbackBox');
+      box.classList.remove('hidden');
+
+      if (isCorrect) {
+        triggerCelebration();
+        playChime(true);
+        if (card) card.classList.add('card-correct');
+        box.className = 'mt-5 rounded-2xl p-4 text-center border border-white bg-white/15 shadow-[0_0_18px_rgba(255,255,255,0.28)]';
+        box.innerHTML = `
+          <div class="font-bold text-base tracking-wide">✓ BENAR! せいかい！</div>
+          <div class="text-sm text-white/90 mt-1.5">${item.jp} (${item.hira}) berarti <strong>${item.id}</strong>.</div>
+          <div class="text-xs text-white/70 mt-1.5">Contoh kalimat: ${item.sentence.replace('______', item.jp)} — “${item.trans}”</div>
+        `;
+      } else {
+        triggerSomber();
+        playChime(false);
+        if (card) card.classList.add('card-wrong');
+        box.className = 'mt-5 rounded-2xl p-4 text-center border border-white/25 bg-black/65';
+        box.innerHTML = `
+          <div class="font-bold text-base text-white/80">✕ Kurang Tepat</div>
+          <div class="text-sm text-white/80 mt-1.5">Jawaban yang benar adalah <strong class="text-white">${item.jp} (${item.hira})</strong> yang artinya <strong>${item.id}</strong>.</div>
+          <div class="text-xs text-white/60 mt-1.5">Alasan: Dalam konteks “${item.trans}”, kotoba yang tepat untuk melengkapinya adalah <strong>${item.hira}</strong>.</div>
+        `;
+      }
+
+      const nextBtn = document.getElementById('btnNextQuestion');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = (state.currentIndex + 1 === state.questions.length) ? 'Lihat Nilai →' : 'Soal Berikutnya →';
+    }
+
+    function finishQuiz() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearMood();
+      const score = Math.round((state.correctCount / state.questions.length) * 100);
+      state.lastScore = score;
+      const chKey = String(state.selectedChapter);
+      if (state.scores[chKey] === null || score > state.scores[chKey]) {
+        state.scores[chKey] = score;
+        saveScores();
+      }
+      state.screen = 'result';
+      render();
+    }
+
+    // --- 6. HALAMAN HASIL / NILAI ---
+    function renderResult() {
+      const score = state.lastScore;
+      let svgIcon = '';
+      let headline = '';
+      let message = '';
+      let hiraEnd = '';
+
+      if (score === 100) {
+        // 100: Ayo Berangkat ke Jepang (Pesawat + Gunung Fuji + Torii)
+        headline = 'Ayo Berangkat ke Jepang!';
+        message = `Luar biasa, ${escapeHtml(state.playerName)}! Kamu menguasai seluruh kotoba ${KOTOBA_DATA[state.selectedChapter].title} dengan sempurna. Koper siap, tiket siap—saatnya terbang ke Jepang!`;
+        hiraEnd = 'にほんへ いきましょう！';
+        svgIcon = `
+          <svg width="110" height="110" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 12px rgba(255,255,255,0.75))">
+            <path d="M18 96 L50 48 L60 58 L70 48 L102 96 Z"/>
+            <path d="M44 58 Q60 66 76 58"/>
+            <path d="M22 32 L98 20 L74 36 L82 48 L64 38 L22 32 Z" fill="rgba(255,255,255,0.12)"/>
+            <line x1="12" y1="96" x2="108" y2="96"/>
+          </svg>
+        `;
+      } else if (score >= 70) {
+        // 70 - 99: Ayo belajar sedikit lagi, capai nilai terbaik
+        headline = 'Ayo Belajar Sedikit Lagi!';
+        message = `Kerja bagus, ${escapeHtml(state.playerName)}! Sedikit lagi kamu bisa capai nilai terbaik 100 di ${KOTOBA_DATA[state.selectedChapter].title}. Tetap fokus dan pantang menyerah!`;
+        hiraEnd = 'あと すこしです！';
+        svgIcon = `
+          <svg width="110" height="110" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 12px rgba(255,255,255,0.65))">
+            <polygon points="60 14 73 44 106 47 81 68 89 100 60 83 31 100 39 68 14 47 47 44 60 14" fill="rgba(255,255,255,0.08)"/>
+          </svg>
+        `;
+      } else {
+        // 0 - 69 (termasuk 0-60): Ganbatte kudasai & ayo coba lagi
+        headline = 'Pantang Menyerah!';
+        message = `Jangan sedih, ${escapeHtml(state.playerName)}! Semua master bahasa Jepang juga memulai dari sini. Ganbatte kudasai, ayo coba lagi sampai hafal semuanya!`;
+        hiraEnd = 'がんばって ください！';
+        svgIcon = `
+          <svg width="110" height="110" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 12px rgba(255,255,255,0.65))">
+            <path d="M60 16 C78 38 92 52 92 72 A32 32 0 0 1 28 72 C28 56 38 44 46 34 C48 48 56 50 56 50 C52 36 56 26 60 16 Z" fill="rgba(255,255,255,0.08)"/>
+            <path d="M60 56 C68 66 72 72 72 80 A12 12 0 0 1 48 80 C48 72 54 64 60 56 Z"/>
+          </svg>
+        `;
+      }
+
+      app.innerHTML = `
+        <section class="screen neon-card rounded-3xl p-8 sm:p-11 text-center">
+          <div class="inline-block px-3.5 py-1 rounded-full border border-white/30 bg-white/5 text-xs uppercase tracking-widest mb-4">
+            Hasil ${KOTOBA_DATA[state.selectedChapter].title}
+          </div>
+
+          <div class="flex justify-center mb-4">${svgIcon}</div>
+
+          <div class="text-6xl sm:text-7xl font-black neon-text mb-2">${score}</div>
+          <div class="text-xs text-white/60 mb-6">
+            Benar ${state.correctCount} dari ${state.questions.length} soal
+          </div>
+
+          <h3 class="text-xl sm:text-2xl font-bold mb-2">${headline}</h3>
+          <p class="text-sm sm:text-base text-white/80 leading-relaxed max-w-md mx-auto mb-2">${message}</p>
+          <p class="text-sm sm:text-base text-white/90 font-medium tracking-wider mb-8">${hiraEnd}</p>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button id="btnRetryChapter" class="btn-neon rounded-xl px-6 py-3 text-sm font-semibold cursor-pointer">
+              ↻ Coba Lagi Bab Ini
+            </button>
+            <button id="btnGoScores" class="btn-neon-primary rounded-xl px-6 py-3 text-sm font-bold cursor-pointer">
+              Lihat List Nilai Semua Bab →
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btnRetryChapter').addEventListener('click', () => {
+        state.screen = 'mode';
+        render();
+      });
+
+      document.getElementById('btnGoScores').addEventListener('click', () => {
+        state.screen = 'scores';
+        render();
+      });
+    }
+
+    // --- 7. HALAMAN LIST NILAI SEMUA BAB ---
+    function renderScoresList() {
+      const chapters = [15, 16, 17, 18];
+      app.innerHTML = `
+        <section class="screen neon-card rounded-3xl p-6 sm:p-10">
+          <div class="text-center mb-7">
+            <p class="text-xs uppercase tracking-widest text-white/60 mb-1">Rekap Nilai • ${escapeHtml(state.playerName)}</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold neon-text">List Nilai Semua Bab</h2>
+          </div>
+
+          <div class="space-y-3 mb-8">
+            ${chapters.map(ch => {
+              const data = KOTOBA_DATA[ch];
+              const val = state.scores[ch];
+              const hasScore = val !== null;
+              return `
+                <div class="flex items-center justify-between p-4 rounded-2xl border border-white/25 bg-white/5">
+                  <div>
+                    <div class="font-bold text-base">${data.title}</div>
+                    <div class="text-xs text-white/60">${data.jpTitle}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-2xl font-extrabold ${hasScore ? 'neon-text' : 'text-white/35'}">
+                      ${hasScore ? val : '—'}
+                    </div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/50">
+                      ${hasScore ? 'Nilai Terbaik' : 'Belum Dikerjakan'}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex justify-center">
+            <button id="btnBackChapters" class="btn-neon-primary rounded-xl px-8 py-3 text-sm font-bold cursor-pointer">
+              ← Pilih Bab Lagi
+            </button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btnBackChapters').addEventListener('click', () => {
+        state.screen = 'chapter';
+        render();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Start App
+    render();
+  </script>
+</body>
+</html>
